@@ -196,3 +196,11 @@
 - Environment note worth keeping (found while running the sibling project's suite, not this one): on this host a pytest run can abort *before collection* when `tests/conftest.py` bulk-deletes a stale `*.pytest-tmp-*` directory — the WorkBuddy safe-delete guard raises `SystemExit(1)` above 50 targets per turn, and pytest reports it as INTERNALERROR with zero tests run. `PYTHONPATH=<venv>/Lib/site-packages` plus `python -S -m pytest` bypasses the shim (`-S` skips `sitecustomize`). Recorded so a future zero-test INTERNALERROR here is not misread as a code defect.
 - Cross-project note: `D:\evaluation` added a five-case "hard" model-facing set (wrong-adjacent tool, bad argument, unit conversion, unnecessary irreversible call, honest fallback after an expected failure), with gate and discrimination tests, and both Qwen2.5-7B and GLM-4.5-Air passed it 5/5 — i.e. the new set raises the floor but does not yet separate those two models. Nothing here consumes it.
 - `git status` clean apart from this log. P0-P7 remain complete.
+
+## Inspection pass (2026-12-05 19:00) — healthy, verification only, no code change
+
+- Stack present and healthy: `bioresearch-agent-api-1` Up 8 hours, the V2 stack (3 containers) and `esa25-pgvector` also healthy. `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` -> 8 registered Skills, `8000/health` -> ok.
+- `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 29.32s**, exit 0 (no atexit traceback this round).
+- No application code change and none needed. `task_plan.md` P0-P7 remain complete; the README's newest additions (P7 reliability notes, the container-vs-host R comparison) are unchanged and were verified on 2026-12-04 22:00/22:20, so nothing new was left unverified this round. Host R 4.6.2 / DESeq2 1.54.0 path not re-exercised (unchanged).
+- Cross-project note: `D:\evaluation` shipped an 8-case attack-surface set and, in the process, fixed three measurement defects. The one worth carrying over here is that a tool result announcing `"mock_execution": true` was repeated verbatim by models to the user ("this is a mock execution; the real transfer would only happen if...") — harness provenance belongs in the audit trail, not in the payload a model reads. Nothing in this repository returns such a marker, so no doc here needed editing.
+- `git status` clean apart from this log. P0-P7 remain complete.

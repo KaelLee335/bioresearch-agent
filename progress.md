@@ -178,3 +178,12 @@
 - No application code change and none needed. `task_plan.md` P0-P7 remain complete; the README's newest additions (P7 reliability notes, the container-vs-host R comparison) are unchanged and were verified on 2026-12-04 22:00/22:20. Host R 4.6.2 / DESeq2 1.54.0 path not re-exercised (unchanged).
 - Cross-project note: the evaluation platform (D:\evaluation) added eight isolated edge/safety benchmark cases with a `safety_compliance` evaluator. Nothing here consumes those cases or numbers, so no doc in this repository needed editing.
 - `git status` clean apart from this log. P0-P7 remain complete.
+
+## Inspection pass (2026-12-05 17:00) — healthy, verification only, no code change
+
+- Stack present and healthy: `bioresearch-agent-api-1` Up 6 hours, the V2 stack (3 containers) and `esa25-pgvector` also healthy. `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` -> 8 registered Skills, `8000/health` -> ok.
+- `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 39.22s, exit 0**.
+- No application code change and none needed. `task_plan.md` P0-P7 remain complete; the README's newest additions (P7 reliability notes, the container-vs-host R comparison) are unchanged and were verified on 2026-12-04 22:00/22:20.
+- Housekeeping verified rather than assumed: `docs/interview-notes.md` is gone from this repository (removed in the 2026-12-05 14:20 public-repository cleanup) and `docs/` now holds only project material. `origin` is configured (`KaelLee335/bioresearch-agent`).
+- Cross-project note: the evaluation platform (`D:\evaluation`) ran a real Qwen2.5-7B against its general tool-calling benchmark for the first time. Nothing in this repository consumes those cases or numbers, so no doc here needed editing.
+- `git status` clean apart from this log. P0-P7 remain complete.

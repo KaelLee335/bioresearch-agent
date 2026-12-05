@@ -229,3 +229,23 @@
   collapse them — otherwise the caller is blamed for the callee's labelling. No such collapse exists
   here today; the eight Skill schemas were not re-audited (unchanged, covered by the suite).
 - `git status` clean apart from this log.
+
+## Inspection pass (2026-12-05 21:30) — healthy, verification only, no code change
+
+- Stack healthy on its own (nothing restarted, nothing recreated): `bioresearch-agent-api-1` Up 10
+  hours, the V2 stack (3 containers) and `esa25-pgvector` also healthy, none restarting.
+  `127.0.0.1:8001/health` -> 200 `{"status":"ok"}`, `/skills` -> 8 registered Skills.
+- `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 38.18s**, exit 0.
+- No application code change and none needed. `task_plan.md` P0-P7 remain complete; no README claim
+  is outstanding and none of its numbers changed this round.
+- Cross-project note from `D:\evaluation` this pass, worth carrying over because it is the same class
+  of defect this repository already documents for Skill schemas: a case expected
+  `get_payment_status(reference="PAY-88")` while the task text never named that reference, so three
+  of four models asked for it and were charged with a missing tool call. The platform now fails any
+  case whose expected argument is not derivable from the visible input. For `/skills` the equivalent
+  rule is: a required `input_schema` field that the caller cannot know from the request turns a
+  correct call into a validation error that looks like the caller's fault. The eight Skill schemas
+  were not re-audited this pass (no evidence of a mismatch, each Skill is exercised by the suite);
+  it is recorded so a future "skill fails with a parameter error" is checked on both sides.
+- Network: direct pypi 200 / 7.97s, proxy 7897 -> github 403 (anonymous rate limit, connectivity
+  fine) 0.97s; no proxy configuration touched. No real model call from this repository.

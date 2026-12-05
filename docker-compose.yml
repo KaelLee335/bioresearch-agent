@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    # Host port 8001: Enterprise Support Agent V2 (D:\project_2) owns 127.0.0.1:8000
+    # on this machine. The container still listens on 8000 internally.
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      BIORESEARCH_DATABASE_URL: sqlite:////app/data/bioresearch.sqlite
+      BIORESEARCH_DATA_ROOT: /app/data
+      BIORESEARCH_RSCRIPT: /usr/bin/Rscript
+      BIORESEARCH_API_RATE_LIMIT_PER_MINUTE: "60"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5

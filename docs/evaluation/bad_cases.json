@@ -1,0 +1,20 @@
+[
+  {"id": "missing_or_short_request", "area": "request_validation", "expected": "schema_reject"},
+  {"id": "blank_literature_query", "area": "request_validation", "expected": "schema_reject"},
+  {"id": "same_control_and_treatment", "area": "parameter_validation", "expected": "schema_reject"},
+  {"id": "count_matrix_missing_gene_id", "area": "count_validation", "expected": "missing_gene_id"},
+  {"id": "duplicate_gene_id", "area": "count_validation", "expected": "duplicate_gene_id"},
+  {"id": "negative_raw_count", "area": "count_validation", "expected": "negative_count"},
+  {"id": "fractional_normalized_value", "area": "count_validation", "expected": "non_integer_count"},
+  {"id": "sample_metadata_mismatch", "area": "design_validation", "expected": "sample_mismatch"},
+  {"id": "unexpected_condition_group", "area": "design_validation", "expected": "invalid_condition_groups"},
+  {"id": "too_few_biological_replicates", "area": "design_validation", "expected": "insufficient_replicates"},
+  {"id": "wrong_input_file_type", "area": "file_validation", "expected": "file_type_not_allowed"},
+  {"id": "pubmed_source_link_points_to_other_pmid", "area": "citation_validation", "expected": "source_url_pmid_mismatch"},
+  {"id": "duplicate_pubmed_record", "area": "citation_validation", "expected": "duplicate_pmid"},
+  {"id": "pubmed_service_failure", "area": "workflow_reliability", "expected": "completed_with_errors_without_fabricated_evidence"},
+  {"id": "pubmed_query_returns_no_records", "area": "evidence_grounding", "expected": "report_without_citations"},
+  {"id": "analysis_interrupted_for_review", "area": "checkpoint_recovery", "expected": "pause_then_resume_only_after_approval"},
+  {"id": "duplicate_tool_execution", "area": "tool_runtime", "expected": "one_call_per_planned_skill"},
+  {"id": "unsupported_hypothesis_or_causal_claim", "area": "report_safety", "expected": "report_states_interpretation_boundary"}
+]

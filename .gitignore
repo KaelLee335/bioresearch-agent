@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.pytest_cache/
+data/results/
+data/uploads/
+data/evaluation_report.json
+
+# agent handoff state
+NEXT_ACTION.md

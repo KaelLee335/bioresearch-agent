@@ -1,0 +1,29 @@
+[
+  {
+    "id": "plan_only",
+    "request": "Outline a research plan for oxidative stress in human cells",
+    "expected_skills": ["research_report"]
+  },
+  {
+    "id": "literature_only",
+    "request": "Find PubMed literature about airway inflammation",
+    "expected_skills": ["literature_search", "evidence_validation", "research_report"]
+  },
+  {
+    "id": "analysis_only",
+    "request": "Analyze mouse RNA-seq differential expression after treatment",
+    "expected_skills": ["data_quality_check", "differential_expression", "scientific_visualization", "research_report"]
+  },
+  {
+    "id": "combined_workflow",
+    "request": "Search related literature and analyze RNA-seq differential expression",
+    "expected_skills": ["data_quality_check", "differential_expression", "literature_search", "scientific_visualization", "evidence_validation", "research_report"]
+  },
+  {
+    "id": "analysis_with_opt_in_enrichment",
+    "request": "Analyze RNA-seq differential expression and run GO enrichment",
+    "enable_enrichment": true,
+    "analysis_config": {"counts_file": "counts.tsv", "metadata_file": "metadata.tsv", "control_group": "control", "treatment_group": "treated", "organism": "human"},
+    "expected_skills": ["data_quality_check", "differential_expression", "gene_enrichment", "scientific_visualization", "research_report"]
+  }
+]

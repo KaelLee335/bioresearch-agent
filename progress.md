@@ -1,0 +1,157 @@
+# Progress
+
+## P4 implementation update
+- Added LangGraph SQLite checkpoints keyed by run ID and persisted request payloads for reloading jobs.
+- Changed `POST /runs` to return HTTP 202 and run in a background task; run status is available from `GET /runs/{id}`.
+- Added an interrupt after QC and before DESeq2. Human approval continues analysis; rejection ends the run without invoking DESeq2.
+- Added startup detection for orphaned pending/running jobs and `POST /runs/{id}/resume` to continue from saved checkpoints.
+- Added four planner golden cases and two invalid-input cases, a deterministic evaluator, and `data/evaluation_report.json` output.
+- Added graph tests for approval/rejection and an API flow using the real airway inputs. Targeted P4 suite: 10 passed.
+- Operational boundary: FastAPI BackgroundTasks is in-process, not a durable queue. Checkpoints preserve graph state; operator resumes jobs after restart. SQLite checkpointing is for local/demo scale.
+
+## P5 and project delivery (2026-12-02)
+- Added `/workbench`, a responsive browser interface for TSV uploads, run polling, QC review, explicit approval/rejection, result plots, PubMed evidence, execution trace, and Markdown report download.
+- Added upload validation (TSV extension, generated storage names, 100 MB per file) and run-scoped artifact serving restricted to files recorded by that run under `data/results/`.
+- Added an R-enabled Compose image using Debian Bookworm R/DESeq2 packages and the project's exact `uv.lock` Python environment. Docker health check is healthy; `/health`, `/docs`, `/workbench` returned 200.
+- Added `scripts/smoke_compose.py`. Full in-container run uploaded the public airway dataset, retrieved PMID 24926665 from NCBI, passed QC, paused for approval, ran DESeq2, reported 984 filtered genes, and verified downloads for the DE table, PCA, volcano, heatmap, and Markdown report.
+- Added the 5-minute demo script. Report explicitly separates statistical results, retrieved evidence, interpretation limits, hypotheses, and limitations; no pathway/cause is invented.
+- Final verification: `uv run pytest -q` -> 53 passed in 28.85 seconds; planner evaluation -> 6/6; `git diff --check` clean.
+- Container package versions differ from local Windows R: container R 4.2.2 / DESeq2 1.38.3; local Windows R 4.6.2 / DESeq2 1.54.0. Version provenance is recorded per analysis.
+- External GitHub repository/push was not performed; the local Git workspace remains uncommitted per the earlier instruction.
+
+## P6–P7 evaluation readiness (2026-12-04)
+- P6 integrated all eight task-brief Skills, including opt-in g:Profiler ORA, evidence checks, deterministic research report, and the workbench consent checkbox. Real Compose enrichment completed on public airway data and returned versioned results.
+- Replaced planner-only scoring with `scripts/evaluate_agent.py`. Fast mode covers 8 planner/request cases, 11 data/count/design validation cases, citation consistency, mocked end-to-end Skill routing, parameter pass-through, evidence filtering, failure/empty-result handling, approval checkpoint recovery, duplicate calls, and scientific report boundaries. The 18-case bad-case catalog is `docs/evaluation/bad_cases.json`.
+- `uv run python scripts/evaluate_agent.py --with-deseq2`: real R/DESeq2 benchmark on generated known-truth negative-binomial data passed with precision 1.0, recall 1.0, correct directions, and numerically identical repeat runs (two runs around 13 seconds each). It is explicitly synthetic and not biological evidence.
+- `uv run pytest -q`: 58 passed. Deterministic and R-backed evaluation commands exit 0. The JSON report is `data/evaluation_report.json`.
+- Final public Compose run (host port 8001): 63,677 genes tested, 984 significant (512 up / 472 down), PMID 24926665, 953 enrichment IDs recognized, 1,305 enriched terms; report includes design/contrast, top genes, explicit PCA/outlier-review limitation, evidence candidates, and claim-support limitation.
+- Added a 60-request/minute per-client process-local limiter to expensive POST routes and bound Compose publication to loopback. Limitations (no authentication, no shared limiter, no semantic claim-to-paper score, and no measured external costs) are explicit in evaluation docs.
+- Prevented the earlier SQLite collision by assigning pytest its own temporary database. The Compose database was recovered from the preserved corrupt backup using SQLite recovery; the active recovered database passes `PRAGMA integrity_check`.
+- Teaching remains deferred until the user asks to resume it.
+
+## 2026-12-02
+- Read project brief.
+- Inspected workspace and installed tool availability.
+- Confirmed isolated target directory `D:\ba\bioresearch-agent` is appropriate.
+- Started architecture and phase plan; P0 implementation next.
+
+## P0 implementation update
+- Created isolated Git repository and Python package in `D:\ba\bioresearch-agent`.
+- Added FastAPI health/create/get run endpoints, SQLite SQLAlchemy persistence, and a two-node LangGraph plan/validation flow.
+- Added API tests, pyproject/uv lock, Dockerfile/Compose, and architecture/workflow docs.
+- `uv sync --extra dev` succeeded; `uv run pytest -q` passed 3 tests.
+- Docker image build is currently blocked: both normal and `--network=host` builds stop at `pip install` with `unexpected EOF` while installing build dependencies. Docker daemon is available, but no image was produced; container runtime acceptance remains open.
+
+### P0 verified on 2026-12-02
+- `uv run pytest -q`: 3 passed.
+- WSL-built image `bioresearch-agent:p0-wsl` started; `/health` returned `{"status":"ok"}` and `/docs` returned HTTP 200.
+- R 4.6.2 and DESeq2 1.54.0, ggplot2 4.0.4, pheatmap 1.0.13 load when `R_LIBS_USER=D:\R\library\4.6` is set.
+- The current Windows Codex process does not inherit the R package library from the user's fresh PowerShell profile, so `.env.example` documents the explicit executable/library paths.
+
+## Learning approach updated
+- Assistant owns complete system design and default choices; researcher learns through guided, bounded implementation exercises on core modules.
+- P1 design defaults and five lesson sequence are documented in `docs/p1-task.md`; project-wide method is in `docs/learning-contract.md`.
+- Replaced the previous prompt that assigned architecture/scientific design decisions to the learner before teaching.
+
+## P1 module delivery (2026-12-02)
+- Added Pandas/NumPy validation, Pydantic analysis schema, safe Python-to-R subprocess service, CLI, R DESeq2 script, output validation, structured errors and SHA-256 provenance.
+- Added real public `airway` dataset export (GSE52778) and source README.
+- Actual CLI run succeeded: 63,677 genes × 8 samples, design `~ cell_line + condition`, contrast `trt` over `untrt`, 984 genes pass the configured `padj < 0.05` and `|log2FC| >= 1` flag; 23.7 seconds. Three plots visually inspected.
+- Full pytest: 29 passed in 27.15 seconds, including actual DESeq2 integration.
+- Concentrated module guide: `docs/deseq2-module-guide.md`. Learning pace now follows complete-module delivery.
+
+## P2 module delivery in progress
+- Added a real NCBI E-utilities PubMed client with ESearch relevance order + EFetch XML metadata, retries, request throttling, optional contact/API-key config, and stable errors.
+- Added SQLite search logs and per-search article evidence with PMID, DOI, authors, year, abstract, source URL, rank, retrieval timestamp, and citation string.
+- Added POST search and GET saved-search APIs. Real test query PMID 24926665 returned HTTP 200 at ESearch and EFetch and persisted/loaded one record.
+- Mocked client/API/persistence tests currently pass 9/9; full suite pending.
+
+## P2 module delivery (2026-12-02)
+- Implemented PubMed E-utilities client (ESearch relevance order + EFetch metadata), throttling/retry, structured citation data, stable failures, SQLite persistence and retrieval APIs.
+- Added tests for article mapping, no results, retries, HTTP errors, evidence persistence/lookup, failure audit, API validation, and SQLite additive migration.
+- Live API call for PMID 24926665: ESearch HTTP 200, EFetch HTTP 200, POST persisted the citation, GET returned the same PMID.
+- Full pytest after P2: 39 passed in 27.76 seconds, including live R/DESeq2 integration; `git diff --check` clean.
+- Concentrated notes: `docs/pubmed-module-guide.md`; NCBI policies and module boundaries documented.
+
+## P3 module delivery (2026-12-02)
+- Added versioned Skill manifests and schema-validated execution for research planning, data quality, DESeq2, and PubMed.
+- Added `/skills` and `/skills/{name}/execute` APIs.
+- Rebuilt the LangGraph flow with conditional literature/QC/DE nodes, persisted node/Skill traces, and linked evidence/result summaries.
+- Added a path-based `analysis_config` to research requests. QC failure yields `completed_with_errors` and skips DESeq2.
+- Actual end-to-end POST `/runs`: NCBI ESearch/EFetch 200, QC passed, DESeq2 completed on public airway data; GET `/runs/{id}` reloaded result and PubMed evidence.
+- One initial full-test failure exposed a missing conditional-edge mapping for the QC node; fixed it. Targeted graph tests passed, then full suite passed 46/46 in 29.37 seconds.
+- Concentrated notes: `docs/skills-and-workflow.md` and `docs/workflow.md`.
+
+## Compose port move and verification (2026-12-04)
+- Enterprise Support Agent V2 (`D:\project_2`) publishes `127.0.0.1:8000` on this machine, so this project's Compose stack could not bind the same port. Compose now publishes `127.0.0.1:8001` while the container keeps listening on 8000 internally; README, `docs/demo-script.md`, `docs/practical-learning-roadmap.md`, and the `scripts/smoke_compose.py` default were updated to the same host port so docs and runtime entry points agree. A plain `uv run uvicorn` start is unchanged.
+- Rebuilt the API container through WSL (`docker compose up -d`) to pick up the new port mapping. Verified `/health` -> `{"status":"ok"}`, `/skills` -> 8 Skills (`data_quality_check`, `differential_expression`, `evidence_validation`, `gene_enrichment`, `literature_search`, `research_planning`, `research_report`, `scientific_visualization`), `/docs` -> 200, `/workbench` -> 200.
+- `.venv\Scripts\python.exe -m pytest -q` -> 58 passed / 41.37s. The earlier 57 count in this log predates the added `tests/test_reporting.py`, `tests/test_evaluation.py`, and `tests/test_deseq2_integration.py`; no failures.
+- `python scripts/evaluate_agent.py` exited 0: planner/task success, tool calling, parameter accuracy, data validation, citation consistency, evidence grounding, and recovery all 1.0, duplicate tool calls 0, report written to `data/evaluation_report.json`.
+- P0-P7 in `task_plan.md` remain consistent with observed behaviour; no unverified README claim was found beyond the test count, which is corrected here. Teaching path is still deliberately deferred until the user asks.
+- `python scripts/evaluate_agent.py --with-deseq2` also exited 0: synthetic truth 20/20 genes recovered, precision 1.0, recall 1.0, directions correct, repeat run numerically identical (15.8s / 11.2s on local R 4.6.2 + DESeq2 1.54.0). Still synthetic data, not biological evidence.
+
+## Inspection pass: README consistency and commit plan (2026-12-04 13:45)
+- Re-verified without rebuilding: containers healthy on `127.0.0.1:8001`, `/health` `{"status":"ok"}`, `/skills` returns all eight Skills; `.venv\Scripts\python.exe -m pytest -q` -> 58 passed / 30.21s. Did not re-run `evaluate_agent.py --with-deseq2` (already done at 12:40, per `NEXT_ACTION.md`).
+- README fix: the Architecture section claimed "the P0 Docker image currently hosts the Python API only", which contradicted the later Environment/Run sections stating the Compose image bundles Debian R + DESeq2. Replaced it with the actual split (host R 4.6.2 / DESeq2 1.54.0 vs image R 4.2.2 / DESeq2 1.38.3, with a note that small p-values can shift).
+- README addition: a dated verification bullet under "Current state" carrying the concrete numbers (58 passed, eight Skills, both evaluators exit 0, 20/20 known-truth genes, synthetic-only caveat), so acceptance numbers are no longer only in the logs.
+- New `docs/COMMIT_PLAN.md`: the repo has no commits yet, so it proposes an eight-commit initial history (scaffolding -> P0 runtime -> P1 DESeq2 -> P2 PubMed -> P3-P6 registry/graph/report -> P5 workbench+image -> tests -> docs/eval) plus ignore rules for `data/results/`, `data/uploads/`, `data/evaluation_report.json`. No `git commit` or `git push` was run.
+- Blocked on the user: go/no-go on the commit plan and on pushing. No new scope, no teaching material.
+
+## Local history created (2026-12-04)
+- Committed the whole tree as nine review-sized local commits (`chore` scaffolding -> `p0` runtime -> `p1` DESeq2 -> `p2` PubMed -> `p3-p6` registry/graph/report -> `p5` workbench+image -> `p7` tests -> `docs+eval`). `main` previously had no commits at all.
+- Added ignore rules for `*.sqlite-wal`, `*.sqlite-shm`, `data/results/`, `data/uploads/`, `data/evaluation_report.json` before the first commit, so run artifacts and the live SQLite database stay out of history. Verified with `git ls-files`: no `.sqlite` and no `data/results` entries.
+- `git status` is clean; no `git push` was run, so nothing left the machine.
+- Re-verified after committing: 58 pytest tests pass in 29.9 s and `git status` shows no untracked leftovers.
+
+## Inspection pass (2026-12-04 16:40)
+- No code change was needed: all five containers stayed healthy, `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` -> 8 Skills, `/docs` and `/openapi.json` -> 200, `/workbench` -> 200, and `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 35.64s**. Host R 4.6.2 + DESeq2 is unchanged and was not re-exercised (the DESeq2 path was already verified twice today).
+- README spot-check against reality: the port table (8001), the "58 tests" claim and "all eight Skills registered" all match what the running service reports; no stale number was found and no corrected claim was needed, so README was left untouched this round.
+- Nothing was blocked. `git status` clean, no remote configured, so nothing was pushed.
+
+## Inspection pass (2026-12-04 17:50)
+- Nothing to fix this round. Container `bioresearch-agent-api-1` healthy, `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` returns the same eight Skills (`data_quality_check`, `differential_expression`, `evidence_validation`, `gene_enrichment`, `literature_search`, `research_planning`, `research_report`, `scientific_visualization`), `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 32.81s**.
+- README cross-checked against runtime a third time: host port 8001, "58 tests" and "all eight Skills registered" all still match. No claim was stale, so no edit was made.
+- Host R 4.6.2 / DESeq2 was not re-exercised: the DESeq2 path (including the 1,200-gene known-truth benchmark) passed twice today and nothing on that path changed.
+- `git status` clean; no remote configured, so nothing was pushed. P0-P7 remain complete and no new scope was started.
+
+## Inspection pass (2026-12-04 19:10)
+- No code change needed and none made. `bioresearch-agent-api-1` healthy, `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` still returns the same eight Skills, `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 35.35s**.
+- README cross-checked a fourth time against the running service: host port 8001, "58 tests", "all eight Skills registered" all match. No stale claim, so no edit.
+- Host R 4.6.2 / DESeq2 was not re-exercised: that path passed twice today and nothing on it changed.
+- Worth recording for the next round: this machine has **no working egress at the moment** (proxy `127.0.0.1:7897` alive and listening but every upstream request returns 502 at 5.0 s; direct HTTPS to pypi/github fails with `SSL connect error` at 5.03 s). Nothing in this project needs the network, but a PubMed live call would fail today, so do not read a fetch failure as a regression.
+- `git status` clean; no remote configured, so nothing was pushed. P0-P7 remain complete.
+
+## Inspection pass (2026-12-04 22:00)
+- No application code change. Stack healthy (`bioresearch-agent-api-1`), `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` -> 8, `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 31.58s**.
+- Closed a documentation gap that had been open since the README was first cross-checked: the DESeq2 benchmark numbers in README were **measured on the host** (R 4.6.2 / DESeq2 1.54.0), while the image that actually ships runs Debian's **R 4.2.2 / DESeq2 1.38.3**. Two Bioconductor majors apart, and the container path had never been compared. Ran `r_scripts/deseq2_analysis.R` inside `bioresearch-agent-api-1` on the bundled airway example (config with `/app/...` paths under `data/results/_container_r_check/`, committed to `.gitignore`d results dir): `status: succeeded`, provenance `r_runtime.json` records `R version 4.2.2 Patched` + `DESeq2 1.38.3`.
+- Result: identical to a host run on the same inputs — **4,028 genes at padj < 0.05 in both**, log2FC max absolute difference **0.0000** across 33,469 shared genes, same 63,677 gene ids. So the shipped image reproduces the host numbers on this dataset; the README now says so explicitly instead of leaving "measured on the host" to imply the container is different.
+- Also recorded the honest limitation: the image does not contain `scripts/`, so `evaluate_agent.py --with-deseq2` (the 20/20 known-truth benchmark) **cannot be run inside the container**; that number remains host-measured. Direct `Rscript` execution in the container is what was verified.
+- Trap for the next agent: `docker exec ... sh -c '...'` on this host sometimes returns **empty stdout with exit code 0** for long R runs. The work is done; the output is not echoed. Redirect inside the container (`> /tmp/r.log 2>&1`) and read the file in a second exec.
+- `git status` shows only README + this log. No remote configured, so nothing to push. P0-P7 remain complete.
+
+## Inspection pass (2026-12-04 22:20) — independent re-check of the container R claim
+- No code change. `docker compose up -d` no-op (`Container bioresearch-agent-api-1 Running`), `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` -> 8, `/docs` and `/workbench` -> 200, `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 34.87s**.
+- Re-derived the container-vs-host claim made at 22:00 rather than taking the log's word for it: `data/results/_container_r_check/r_runtime.json` records `R version 4.2.2 Patched` / `DESeq2 1.38.3`, and recounting `padj < 0.05` in `differential_expression.tsv` gives **4,028 of 63,677 genes** — the same figure the README now states. The claim holds; no number needed correcting.
+- No remote configured, so nothing to push. P0-P7 remain complete; the only open item is deciding what to do with that notes file before the repository is published.
+
+## Inspection pass (2026-12-05 12:50) — container was down, restarted
+- Found `bioresearch-agent-api-1` absent from `docker ps` (only the V2 stack and `esa25-pgvector` were running); `127.0.0.1:8001/health` returned nothing. Cause not identifiable from the logs — the container had been removed, not crashed (no exit residue, no restart loop).
+- `docker compose up -d` through WSL brought it back: `Running`, `/health` -> `{"status":"ok"}`, `/skills` -> 8. No code change, `git status` clean.
+- Worth noting for the next pass: this stack does not restart itself. If the machine reboots or another session runs `docker compose down` in this directory, port 8001 is simply gone and nothing reports it.
+
+## Inspection pass (2026-12-05 12:15) — healthy this round, no code change
+- Unlike the previous pass, `bioresearch-agent-api-1` was present and healthy (`Up 47 minutes`); `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` -> 8, `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 35.29s**. The V2 stack (3 containers) and `esa25-pgvector` were also healthy, and `127.0.0.1:8000/health` -> `{"status":"ok"}`.
+- No application code change and none needed. Host R 4.6.2 / DESeq2 path was not re-exercised (unchanged; verified twice earlier). README spot-check still matches runtime (8001 / 58 tests / 8 Skills), no stale number, so README was left untouched.
+- `git status` clean apart from this log. No remote configured, so nothing was pushed. P0–P7 remain complete.
+
+## Inspection pass (2026-12-05 12:15–12:30) — verification only, no code change
+- Stack healthy: `docker compose up -d` through WSL was a no-op (`Container bioresearch-agent-api-1 Running`); `/health` -> `{"status":"ok"}`, `/skills` -> 8 registered Skills, `/docs` 200, `/workbench` 200. `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 30.50s**, real exit code 0.
+- Note for the next agent: pytest's atexit temp-dir cleanup printed a `SystemExit: 1` traceback from the WorkBuddy safe-delete shim (bulk-delete guard tripped by `pytest-of-17488/garbage-*`, 51 targets > 50 threshold). It fires **after** the summary, does not change the exit code, and is host sandbox noise — not a test failure. Do not "fix" it by touching project config.
+- Rechecked the README claims that could drift silently: `R.version` **4.6.2** and `packageVersion("DESeq2")` **1.54.0** on the host still match the "measured on the host (R 4.6.2, DESeq2 1.54.0)" line; `ggplot2 4.0.4` / `pheatmap 1.0.13` present. `58 pytest tests pass`, eight Skills and host port 8001 all match the running stack. No stale numbers this round.
+- README's latest changes (P7 reliability / container-vs-host R claim) are unchanged and already accounted for by the 22:00/22:20 passes; nothing new left unverified. task_plan P0–P7 remain complete.
+
+## Inspection pass (2026-12-05 13:00) — healthy, no code change; one library-level check re-run
+- Stack already running (`bioresearch-agent-api-1` Up 2 hours, healthy); `docker compose up -d` through WSL was a no-op. `/health` -> `{"status":"ok"}`, `/skills` -> 8 registered Skills, `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 29.80s**, real exit code 0 (the atexit `SystemExit: 1` from the host safe-delete guard did not appear this round).
+- No application code change and none needed: `task_plan.md` P0–P7 remain complete, and the README's newest additions (P7 reliability notes, the container-vs-host R comparison) were already verified on 22:00/22:20 — nothing new left unverified. Host R 4.6.2 / DESeq2 1.54.0 path untouched and not re-exercised; nothing on it changed.
+- The only cross-project effect this round came from the other direction: the V2 support agent (D:\project_2) changed two answer-shaping rules and was re-measured against 18 live cases in D:\evaluation. Nothing in this repository consumes those numbers, so no doc here needed editing.
+- `git status` clean apart from this log entry. No remote configured, so nothing pushed. P0–P7 remain complete.

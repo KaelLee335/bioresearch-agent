@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BioResearch Agent 工作台</title>
+  <style>
+    :root { color-scheme: light; --ink:#18212f; --muted:#64748b; --line:#dbe3ee; --blue:#155eef; --pale:#f5f8fc; }
+    * { box-sizing:border-box } body { margin:0; background:var(--pale); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif }
+    header { background:#102a43; color:white; padding:24px max(24px,calc((100vw - 1100px)/2)) } header h1 { margin:0 0 4px; font-size:24px } header p { margin:0; color:#d5e4f3 }
+    main { max-width:1100px; margin:24px auto; padding:0 20px; display:grid; gap:18px } section { background:white; border:1px solid var(--line); border-radius:14px; padding:20px }
+    h2 { margin:0 0 12px; font-size:18px } .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px } label { display:block; font-weight:600; font-size:13px; margin-bottom:10px } input,textarea,select { display:block; width:100%; margin-top:5px; padding:10px 11px; border:1px solid #bdc9d8; border-radius:8px; font:inherit; color:var(--ink); background:white }
+    textarea { min-height:90px; resize:vertical } button { border:0; border-radius:8px; padding:10px 16px; color:white; background:var(--blue); font:600 14px inherit; cursor:pointer } button.secondary { color:var(--ink); background:#e7edf5 } button.danger { background:#a83232 } button:disabled { opacity:.55; cursor:wait }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px } .status { font-weight:700; color:#155eef } .muted { color:var(--muted) } .notice { padding:12px; background:#fff7df; border:1px solid #f0d48a; border-radius:8px }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f5f7fa; padding:12px; border-radius:8px; max-height:360px; overflow:auto; font-size:12px } .papers { display:grid; gap:10px } .paper { padding:12px; border:1px solid var(--line); border-radius:8px } .paper a { color:#155eef } .plots { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px } .plots img { max-width:100%; border:1px solid var(--line); border-radius:8px } .hidden { display:none } footer { max-width:1100px; margin:0 auto 30px; padding:0 20px; color:var(--muted); font-size:13px }
+    @media(max-width:680px){.grid{grid-template-columns:1fr} section{padding:15px}}
+  </style>
+</head>
+<body>
+<header><h1>BioResearch Agent</h1><p>RNA-seq 差异表达与 PubMed 证据工作台 · 结果保留数据来源和执行轨迹</p></header>
+<main>
+  <section>
+    <h2>提交研究任务</h2>
+    <p class="muted">上传原始 gene count 矩阵和样本元数据（TSV）。系统会先做 QC；通过后需要你确认设计，再运行 DESeq2。</p>
+    <form id="run-form">
+      <label>研究问题<textarea name="request" required minlength="10">比较 airway 细胞地塞米松处理组与未处理组的 RNA-seq 差异表达，并检索相关文献。</textarea></label>
+      <div class="grid">
+        <label>Count Matrix (.tsv)<input type="file" name="counts_file" accept=".tsv,text/tab-separated-values" required></label>
+        <label>Sample Metadata (.tsv)<input type="file" name="metadata_file" accept=".tsv,text/tab-separated-values" required></label>
+        <label>对照组名称<input name="control_group" value="untrt" required></label>
+        <label>处理组名称<input name="treatment_group" value="trt" required></label>
+        <label>条件列名<input name="condition_column" value="condition" required></label>
+        <label>阻断/配对列（可选）<input name="blocking_column" value="cell_line"></label>
+        <label>物种<input name="organism" value="human" required></label>
+        <label>PubMed 查询（可选）<input name="literature_query" value="airway smooth muscle dexamethasone RNA-seq"></label>
+      </div>
+      <label class="notice"><input type="checkbox" name="enable_enrichment" value="true" style="display:inline;width:auto;margin-right:8px">可选：进行 GO/KEGG/Reactome 基因集富集。勾选即同意把显著基因 ID 和本次检测到的全部基因 ID（背景集）发送至外部 g:Profiler 服务。</label>
+      <div class="actions"><button id="submit-button" type="submit">提交并执行 QC</button><span class="muted">文件限制：每个 TSV 最大 100 MB；原始上传文件不会被分析脚本修改。</span></div>
+    </form>
+  </section>
+  <section id="run-panel" class="hidden">
+    <div class="actions"><h2 style="margin:0">运行状态</h2><span id="status" class="status"></span><span id="run-id" class="muted"></span></div>
+    <p id="error" class="notice hidden"></p>
+    <div id="approval" class="notice hidden"><strong>数据 QC 已通过，需要确认后才会执行 DESeq2。</strong><p id="approval-detail"></p><div class="actions"><button id="approve">确认运行 DESeq2</button><button id="reject" class="danger">拒绝本次分析</button></div></div>
+  </section>
+  <section id="plan-panel" class="hidden"><h2>研究计划</h2><pre id="plan"></pre></section>
+  <section id="analysis-panel" class="hidden"><h2>统计结果</h2><p id="analysis-summary"></p><p><a id="table-link" target="_blank" rel="noopener">下载差异表达结果 TSV</a></p><div id="plots" class="plots"></div></section>
+  <section id="literature-panel" class="hidden"><h2>PubMed 文献证据</h2><div id="papers" class="papers"></div></section>
+  <section id="report-panel" class="hidden"><h2>报告摘要与边界</h2><p><a id="report-link">下载 Markdown 科研报告</a></p><pre id="report"></pre></section>
+  <section id="trace-panel" class="hidden"><h2>执行轨迹</h2><pre id="trace"></pre></section>
+</main>
+<footer>生物学解释需结合实验设计与文献人工审阅。差异表达显示关联，不代表因果；富集结果表示过度代表性，不代表通路活性。富集为可选外部服务。</footer>
+<script>
+const form=document.querySelector('#run-form'), panel=document.querySelector('#run-panel');
+let activeRun=null, timer=null;
+const show=(id)=>document.querySelector(id).classList.remove('hidden');
+const setText=(id,value)=>{document.querySelector(id).textContent=value??''};
+function render(data){
+  setText('#status',data.status); setText('#run-id',`run_id: ${data.run_id}`); show('#run-panel');
+  if(data.status==='needs_approval'){
+    show('#approval'); const qc=(data.execution_trace||[]).find(x=>x.node==='data_quality_check');
+    setText('#approval-detail',JSON.stringify({plan:data.plan,quality_report:qc?.report},null,2));
+  } else document.querySelector('#approval').classList.add('hidden');
+  if(data.status==='failed'||data.status==='completed_with_errors') { show('#error'); setText('#error','运行遇到错误。请查看下方执行轨迹；失败任务可通过 API 继续。'); }
+  if(data.plan){show('#plan-panel');setText('#plan',JSON.stringify(data.plan,null,2));}
+  if(data.analysis){
+    show('#analysis-panel');setText('#analysis-summary',`${data.analysis.significant_gene_count} 个基因满足筛选：${data.analysis.upregulated_gene_count} 个上调，${data.analysis.downregulated_gene_count} 个下调。对比为 ${data.analysis.contrast?.numerator??'处理组'} vs ${data.analysis.contrast?.denominator??'对照组'}。`);
+    document.querySelector('#table-link').href=`/runs/${data.run_id}/artifacts/${encodeURIComponent(data.analysis.differential_expression_file.split(/[\\/]/).pop())}`;
+    const plots=document.querySelector('#plots');plots.replaceChildren();
+    for(const name of ['pca','volcano','heatmap']){const path=data.analysis.plots?.[name];if(path){const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src=`/runs/${data.run_id}/artifacts/${encodeURIComponent(path.split(/[\\/]/).pop())}`;img.alt=name;caption.textContent=name;figure.append(img,caption);plots.append(figure);}}
+  }
+  if(data.literature?.articles?.length){show('#literature-panel');const list=document.querySelector('#papers');list.replaceChildren();for(const article of data.literature.articles){const card=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('p'),link=document.createElement('a');card.className='paper';title.textContent=article.title;meta.textContent=article.citation;link.textContent=`PubMed · PMID ${article.pmid}`;link.href=article.source_url;link.target='_blank';link.rel='noopener';card.append(title,meta,link);list.append(card);}}
+  if(data.report){show('#report-panel');document.querySelector('#report-link').href=`/runs/${data.run_id}/report.md`;setText('#report',JSON.stringify(data.report,null,2));}
+  if(data.execution_trace?.length){show('#trace-panel');setText('#trace',JSON.stringify(data.execution_trace,null,2));}
+}
+async function poll(){if(!activeRun)return;try{const response=await fetch(`/runs/${activeRun}`);if(!response.ok)throw new Error(await response.text());const data=await response.json();render(data);if(['pending','running'].includes(data.status)){timer=setTimeout(poll,1500);}}catch(e){show('#error');setText('#error',e.message);}}
+form.addEventListener('submit',async(event)=>{event.preventDefault();const button=document.querySelector('#submit-button');button.disabled=true;button.textContent='上传并排队中…';
+  try{const response=await fetch('/runs/upload',{method:'POST',body:new FormData(form)});const data=await response.json();if(!response.ok)throw new Error(data.detail||JSON.stringify(data));activeRun=data.run_id;panel.scrollIntoView({behavior:'smooth'});render(data);poll();}
+  catch(e){show('#error');show('#run-panel');setText('#error',e.message);}finally{button.disabled=false;button.textContent='提交并执行 QC';}
+});
+async function decide(approved){if(!activeRun)return;for(const id of ['#approve','#reject'])document.querySelector(id).disabled=true;try{const response=await fetch(`/runs/${activeRun}/approval`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({approved,comment:approved?'Researcher approved the contrast':'Researcher rejected the analysis'})});const data=await response.json();if(!response.ok)throw new Error(data.detail||JSON.stringify(data));render(data);poll();}catch(e){show('#error');setText('#error',e.message);}finally{for(const id of ['#approve','#reject'])document.querySelector(id).disabled=false;}}
+document.querySelector('#approve').addEventListener('click',()=>decide(true));document.querySelector('#reject').addEventListener('click',()=>decide(false));
+</script>
+</body>
+</html>

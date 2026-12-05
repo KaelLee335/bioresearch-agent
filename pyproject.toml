@@ -1,0 +1,33 @@
+[project]
+name = "bioresearch-agent"
+version = "0.1.0"
+description = "Reproducible AI research workflows for life sciences"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "langgraph>=0.2,<2",
+  "sqlalchemy>=2.0,<3",
+  "pydantic>=2.8,<3",
+  "pandas>=2.2,<4",
+  "numpy>=1.26,<3",
+  "python-dotenv>=1.2.4",
+  "langgraph-checkpoint-sqlite>=3.1.3",
+  "python-multipart>=0.0.34",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "httpx>=0.27,<1"]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app/bioresearch_agent"]
+
+[tool.pytest.ini_options]
+pythonpath = ["app"]
+testpaths = ["tests"]
+markers = ["integration: uses the installed R/Bioconductor runtime and public dataset"]

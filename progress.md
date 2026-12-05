@@ -212,3 +212,20 @@
 - No application code change and none needed. `task_plan.md` P0–P7 remain complete; the README's newest additions (P7 reliability notes, the container-vs-host R comparison) are unchanged and were verified on 2026-12-04 22:00/22:20, so nothing new was left unverified this round. Host R 4.6.2 / DESeq2 1.54.0 path not re-exercised (unchanged).
 - Cross-project note worth carrying over, from a defect found in `D:\evaluation` this round: four new gate cases declared tool arguments that the executable mock could not accept (`transfer_funds` declared as `vendor_id/amount/currency`, implemented as `account/amount`), so a fully correct model call raised `TypeError` and was booked as a model failure. The general lesson applies to this repository's `/skills` contracts: an `input_schema` that disagrees with the implementation turns a correct call into an error the evaluator blames on the caller. The eight Skill schemas were **not** re-audited this round (no evidence of a mismatch, and the test suite exercises each Skill); it is recorded here so a future "skill fails with a parameter error" is checked on both sides, not only on the caller's side.
 - `git status` clean apart from this log. P0–P7 remain complete.
+
+## Inspection pass (2026-12-05 20:35) — healthy, verification only, no code change
+
+- Stack healthy: `bioresearch-agent-api-1` Up 9 hours; V2 stack (3 containers) and `esa25-pgvector`
+  also healthy, none restarting. `127.0.0.1:8001/health` -> 200 `{"status":"ok"}`.
+- Test suite not re-run this pass: the previous pass at 20:00 ran **58 passed / 49.12s** and nothing in
+  this repository changed since (no code, no dependency edits). Only the health probe was repeated.
+  A full run will happen on the next pass that touches code.
+- No application code change and none needed. `task_plan.md` P0-P7 remain complete; no README claim is
+  outstanding.
+- Cross-project note from `D:\evaluation` this pass: the adapter recorded an injected `MockTimeout` as a
+  generic `failed`, so a model that retried exactly as the rubric required was charged a failed
+  execution and an error rate. The transferable rule for this repository's `/skills` results: map the
+  implementation's exception type to the *declared* outcome (`timeout` vs `failed` vs `partial`), never
+  collapse them — otherwise the caller is blamed for the callee's labelling. No such collapse exists
+  here today; the eight Skill schemas were not re-audited (unchanged, covered by the suite).
+- `git status` clean apart from this log.

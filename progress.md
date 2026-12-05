@@ -162,3 +162,11 @@
 - `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 29.81s, exit 0**. The atexit `SystemExit: 1` from the host safe-delete shim appeared on the first attempt and swallowed the summary line, so the run was repeated with output redirected to a file: still 58 passed. Host sandbox noise, not a test failure — do not "fix" it in project config.
 - No application code change and none needed. `task_plan.md` P0-P7 remain complete; README's latest additions (P7 reliability notes, the container-vs-host R comparison) are unchanged and already verified on 2026-12-04 22:00/22:20. Host R 4.6.2 / DESeq2 1.54.0 path not re-exercised this round (unchanged, needs no re-check).
 - `git status` clean apart from this log. No remote configured, so nothing pushed. P0-P7 remain complete.
+
+## Inspection pass (2026-12-05 15:00) — healthy, verification only, no code change
+
+- Stack present and healthy: `bioresearch-agent-api-1` Up 4 hours, the V2 stack (3 containers) and `esa25-pgvector` also healthy. `127.0.0.1:8001/health` -> `{"status":"ok"}`, `/skills` -> 8 registered Skills, `8000/health` -> ok.
+- `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 29.16s, exit 0** (this round the atexit `SystemExit: 1` from the host safe-delete shim did not appear).
+- No application code change and none needed. `task_plan.md` P0-P7 remain complete; the README's newest additions (P7 reliability notes, the container-vs-host R comparison) are unchanged and already verified on 2026-12-04 22:00/22:20, so nothing new was left unverified this round. Host R 4.6.2 / DESeq2 1.54.0 path not re-exercised (unchanged).
+- Cross-project note: the V2 support agent (D:\project_2) gained a deterministic disclosure for upper-bound receipt ages ("签收不到一天"). Nothing in this repository consumes those answers or numbers, so no doc here needed editing.
+- `git status` clean apart from this log. P0-P7 remain complete.

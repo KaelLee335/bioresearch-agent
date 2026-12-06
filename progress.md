@@ -249,3 +249,26 @@
   it is recorded so a future "skill fails with a parameter error" is checked on both sides.
 - Network: direct pypi 200 / 7.97s, proxy 7897 -> github 403 (anonymous rate limit, connectivity
   fine) 0.97s; no proxy configuration touched. No real model call from this repository.
+
+## Inspection pass (2026-12-06 21:00) — stack was down, restarted; tests green
+
+- The API container was **not running** when this pass started: `bioresearch-agent-api-1` showed
+  `Exited (255)` from about eleven hours earlier, with no restart policy, so nothing brought it back.
+  `docker logs` after restart contains only the previous session's `GET /health 200` lines — no
+  traceback, no OOM kill — which is the signature of a host/Docker restart rather than an application
+  crash. `docker compose up -d` restarted the same container in ~1 s. Recorded because this stack does
+  not self-start: a machine reboot or another session's `down` makes it disappear silently, and
+  `/health` being unreachable is not evidence of a regression.
+- After restart: `127.0.0.1:8001/health` -> 200 `{"status":"ok"}`, `/skills` -> 8 registered Skills.
+  `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 37.10s**, exit 0.
+- No application code change and none needed: `task_plan.md` P0-P7 remain complete and no README claim
+  is outstanding.
+- Cross-project note from `D:\evaluation` this pass, worth carrying because `/skills` returns results
+  the caller then acts on: the platform now reports the **post-call environment state** separately from
+  the tool result, and that channel caught a model whose `task_success` was 1.000 while the confirmed
+  action had never happened. For this repository the equivalent rule is that a Skill result must not be
+  the only evidence a step succeeded — the eight Skills are read-only analysis steps whose outputs are
+  recomputed by `scripts/` benchmarks, so no such ambiguity exists today. No schema was re-audited this
+  pass (no evidence of a mismatch).
+- Network: direct pypi 200 / 6.59s, proxy 7897 -> github 200 / 0.83s; no proxy configuration touched.
+  No real model call from this repository.

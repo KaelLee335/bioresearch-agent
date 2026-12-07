@@ -530,3 +530,26 @@
 - Network: direct pypi 200 / 10.0 s; proxy 7897 → github 403 (anonymous rate limit, connectivity fine)
   / 2.41 s. Four Clash processes alive (`clash-verge`, `verge-mihomo`, `clash-core-service`,
   `clash-verge-service`); no proxy configuration touched. No real model call from this repository.
+
+## Inspection pass 2026-12-07 23:00 — green stack, 69 passed, nothing to fix
+
+- Runtime: `bioresearch-agent-api-1` Up 10 hours (healthy); `docker compose up -d` re-asserted it in
+  place ("Container bioresearch-agent-api-1  Running", no recreate, no rebuild), `/health` →
+  `{"status":"ok"}`, `/skills` → 8 registered Skills. No Exited/Restarting container in `docker ps -a`,
+  so no fault rebuild was needed.
+- `pytest` → **69 passed / 38.07 s**, exit 0, with `-S` (the host safe-delete shim still kills the
+  plain entry when pytest clears its basetemp; a sandbox property, not a repository one).
+- P0–P7 remain complete and this pass found no unverified README claim: no code change, and the two
+  numeric claims that could drift (`R.version` 4.6.2, `packageVersion("DESeq2")` 1.54.0) were not
+  touched this pass — measured identically in the 22:00 pass one hour ago, and the R tree
+  `D:\R\library\4.6` is unchanged on disk.
+- `git status` was clean before this pass apart from `progress.md`; no code change was made, because
+  none was needed.
+- **Carry-forward lesson from `D:\evaluation` this pass: test a fix against stored rows before building
+  it.** That project's planned dataset repair turned out to move 2 of 12 false greens, because the
+  other 10 already asserted the correct state — the claim was right and the world was not. The
+  analogue here is the Skill contract suite: a check that pins names and preconditions survives
+  rewording, but a check that greps the answer only proves which words were used.
+- Network: direct pypi 200 / 9.0 s; proxy 7897 → github 403 (anonymous rate limit, connectivity fine)
+  / 1.30 s. Clash processes alive; no proxy configuration touched. No real model call from this
+  repository.

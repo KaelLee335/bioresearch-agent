@@ -576,3 +576,26 @@
 - Network: direct pypi 200 / 10.0 s (cold connect, sitting on the max-time); proxy 7897 → github
   200 / 1.84 s this pass (no longer 403). Clash processes alive; no proxy configuration touched. No
   real model call from this repository.
+
+## Inspection pass 2026-12-08 01:00 — green stack, 69 passed, nothing to fix
+
+- Runtime: `bioresearch-agent-api-1` Up 12 hours (healthy); `docker compose up -d` re-asserted it in
+  place ("Container bioresearch-agent-api-1  Running", no recreate, no rebuild), `/health` →
+  `{"status":"ok"}`, `/skills` → 8 registered Skills. No Exited/Restarting container in `docker ps -a`,
+  so no fault rebuild was needed.
+- `pytest` → **69 passed / 40.55 s**, exit 0, with `-S` (the host safe-delete shim still kills the
+  plain entry when pytest clears its basetemp; a sandbox property, not a repository one).
+- P0–P7 remain complete, and this pass found no unverified README claim: the four checkable numbers
+  were re-measured rather than assumed — `Rscript -e 'getRversion()'` → **4.6.2**,
+  `packageVersion("DESeq2")` → **1.54.0**, `69 pytest tests`, `8` Skills. No code change, because none
+  was needed; `git status` was clean before this pass apart from `progress.md`.
+- **Carry-forward lesson from `D:\evaluation` this pass: a count that lives only in an aggregate is not
+  a measurement anyone can act on.** That project moved its "green ceiling on a run that never
+  completed" count out of `aggregate()` and onto the HTML page; the same stored rows immediately read
+  1/1 — the ceiling case made no tool call at all and passed the bound because it spent nothing. The
+  number had existed, and had changed nothing, since it was computed. The analogue here is the Skill
+  contract suite's reporting: a green checkmark in the run summary is only worth what it says it
+  checked; the preconditions and error-handling assertions are the part that survives rewording, and
+  they need to be visible where a human reads the run, not only in `pytest -q`.
+- Network: direct pypi 10.0 s (cold connect, sitting on the max-time); proxy 7897 → github 200 / 2.66 s.
+  Clash processes alive; no proxy configuration touched. No real model call from this repository.

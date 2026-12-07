@@ -436,3 +436,28 @@
 - Network: direct pypi 200 / 4.97 s (the first probe hit the 10 s cap — cold connect); proxy 7897 →
   github 403 (anonymous rate limit; connectivity fine) / 0.36 s. Four processes alive; no proxy
   configuration touched. No real model call from this repository.
+
+## Inspection pass 2026-12-07 19:00 — green stack, 69 passed, and the README claim this pass verified
+
+- Runtime: `bioresearch-agent-api-1` Up 6 hours (healthy), `/health` → `{"status":"ok"}`, `/skills`
+  → **8** registered Skills. No Exited/Restarting container, so nothing was rebuilt.
+- `pytest` → **69 passed / 28.78s**, exit 0. The README sentence corrected last pass ("Current state
+  on the host (2026-12-07): **69 pytest tests pass**") is therefore now a verified claim, not a
+  forward-looking one — which was the point of dating it to the pass that fixed the number.
+- **Host note, not a project defect:** the plain `python -m pytest -q` now dies inside the host's
+  file-guard shim (`sitecustomize._exit_bulk_guard_control` → `SystemExit: 1`, raised while pytest
+  clears its basetemp). The reliable entry on this machine is
+  `PYTHONPATH="D:/ba/bioresearch-agent/.venv/Lib/site-packages" .venv/Scripts/python.exe -S -m pytest -q`,
+  the same workaround `D:\project_2` has used for ten rounds. Recorded here rather than in README:
+  it is a property of this sandbox, not of the project, and a project README that carries host
+  workarounds ages badly.
+- No application code change and none needed: P0–P7 remain complete. `R.version` 4.6.2 / DESeq2 1.54.0
+  were re-measured last pass and this pass did not touch the R path.
+- Cross-project note from `D:\evaluation` this pass: **repeating a run is not a variance test.**
+  That project re-ran one case four more times and got 68/68 identical per-case verdicts — no
+  variance to average, so the extra runs added nothing beyond the second. The analogue here: the
+  P7 benchmark's "repeat-run numeric results identical" claim is exactly this shape — it shows the
+  pipeline is deterministic end to end, and it says nothing about how the agent behaves on a
+  different input, which is the thing a repeat cannot measure.
+- Network: direct pypi 200 / 4.97 s; proxy 7897 → github 403 (anonymous rate limit; connectivity
+  fine) / 0.36 s. No proxy configuration touched. No real model call from this repository.

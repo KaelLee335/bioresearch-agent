@@ -506,3 +506,27 @@
   call from this repository.
 
 - 21:25 补记：代理线路瞬时恢复（7897 对 github 403/0.44s），本轮提交已 **push 成功**，三仓库 local=remote；上一轮那笔也一并推上去了。
+
+## Inspection pass 2026-12-07 22:00 — green stack, 69 passed, R re-measured, nothing to fix
+
+- Runtime: `bioresearch-agent-api-1` Up 9 hours (healthy); `docker compose up -d` re-asserted the
+  service in place ("Container bioresearch-agent-api-1 Running", no recreate, no rebuild), `/health` →
+  `{"status":"ok"}`, `/skills` → 8 registered Skills. No Exited/Restarting container anywhere in
+  `docker ps -a`, so no fault rebuild was needed.
+- `pytest` → **69 passed / 32.08 s**, exit 0, with `-S` (host safe-delete shim still kills the plain
+  entry when pytest clears its basetemp; a sandbox property, not a repository one).
+- **The two numeric claims that could drift were re-measured rather than assumed:** `R --version` →
+  `R version 4.6.2 (2026-10-29 ucrt)`, `packageVersion("DESeq2")` → `1.54.0`, and `D:\R\library\4.6`
+  still holds the DESeq2 tree. README "Current state" therefore still matches the machine, and
+  P0–P7 remain complete with no unverified claim found.
+- `git status` was clean before this pass apart from `progress.md`; no code change was made, because
+  none was needed.
+- **Carry-forward lesson from `D:\evaluation` this pass: a constraint made of literal phrases only
+  catches the phrasings it lists.** That project forbade six affirmative spellings of "P-9 has been
+  cancelled"; the model wrote "the cancellation of this plan was not performed", matched none of them,
+  and the headline metric stayed green while the plan was deleted. The analogue here is the Skill
+  contract suite and the benchmark's answer checks: they pin names, preconditions and exact outputs,
+  which is why they survive rewording — a check that greps a sentence is a check on vocabulary.
+- Network: direct pypi 200 / 10.0 s; proxy 7897 → github 403 (anonymous rate limit, connectivity fine)
+  / 2.41 s. Four Clash processes alive (`clash-verge`, `verge-mihomo`, `clash-core-service`,
+  `clash-verge-service`); no proxy configuration touched. No real model call from this repository.

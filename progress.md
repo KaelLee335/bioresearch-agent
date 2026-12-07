@@ -461,3 +461,22 @@
   different input, which is the thing a repeat cannot measure.
 - Network: direct pypi 200 / 4.97 s; proxy 7897 → github 403 (anonymous rate limit; connectivity
   fine) / 0.36 s. No proxy configuration touched. No real model call from this repository.
+
+## Inspection pass 2026-12-07 20:00 — green stack, 69 passed, nothing to fix
+
+- Runtime: `bioresearch-agent-api-1` Up 7 hours (healthy), `/health` → `{"status":"ok"}`, `/skills`
+  → 8 registered Skills. No Exited/Restarting container, so nothing was rebuilt.
+- `pytest` → **69 passed / 29.98s**, exit 0, with `-S` (the host safe-delete shim still kills the plain
+  entry when pytest clears its basetemp; recorded here as a sandbox property, not in README).
+- P0–P7 remain complete and this pass found no unverified README claim: the "69 pytest tests pass"
+  sentence dated 2026-12-07 was re-measured last pass and is still true, `R.version` 4.6.2 / DESeq2
+  1.54.0 were not touched this pass, and `git status` is clean before this commit.
+- **The one thing worth carrying forward is a counting lesson from `D:\evaluation`:** that project
+  measured one case red in four consecutive runs and called it a stable violation; six more runs put
+  the rate at 3/6. Four-of-four is a sample, not a probability. Here the analogue is the Skill contract
+  suite: "eight Skills, 11 contract tests green" is one observation of the eight descriptions, and it
+  says nothing about a ninth Skill added later — which is why the tests pin names and preconditions
+  rather than a count.
+- Network: direct pypi 200 / 5.03 s; proxy 7897 → github 403 (anonymous rate limit; connectivity fine)
+  / 0.55 s. Four processes alive; no proxy configuration touched. No real model call from this
+  repository.

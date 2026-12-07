@@ -340,3 +340,33 @@
   positive run with an invalid-input or empty-result case); recorded for the next benchmark change.
 - Network: direct pypi 200 / 10.0s, proxy 7897 -> github 403 (anonymous rate limit; connectivity
   fine) / 0.70s. No proxy configuration touched. No real model call from this repository.
+
+## Inspection pass 2026-12-07 16:20
+- Verified against the running stack, not the docs: `bioresearch-agent-api-1` was `Up 3 hours
+  (healthy)` (no Restarting/Exited this pass, so nothing was rebuilt); `/health` -> `ok`, `/skills`
+  -> 200 with the eight registered Skills, `.venv\Scripts\python.exe -m pytest -q` **58 passed /
+  31.11s** (real exit code 0).
+- `README.md` has not changed since the public snapshot `1aaa35a` (the only later commits are
+  `progress.md`), so there is no new unverified claim to check. The two numbers that drift silently
+  (R 4.6.2, DESeq2 1.54.0) and the R library at `D:\R\library\4.6` are untouched.
+- No application code change and none needed: `task_plan.md` P0-P7 remain complete, the eight Skills
+  are unchanged, and the working tree is clean.
+- Cross-project note from `D:\evaluation` this pass, two halves, both about how a check can be
+  honestly wrong:
+  1. **A precondition that lives only inside the handler is not a rule the caller can follow.** That
+     project found three cases asking a model to withhold an irreversible cancellation while the
+     tool's own description never mentioned confirmation (every payment tool's did). The analogue
+     here: a Skill's `description`/schema is the contract a caller reads. If a SKILL.md says only
+     what the tool does and not what it requires before running (minimum sample size, required
+     metadata columns, refusal conditions), the benchmark is grading a rule that was never published.
+     Worth an audit of the eight descriptions at the next Skill change, not a rushed edit now.
+  2. **One run cannot separate a stable failure from a flicker, and a stalled request is not a
+     behaviour.** Same-fingerprint repeats in that project split three ways: 4/4 red (stable), 2G/2R
+     (genuinely bimodal), and one red that was a 30 s per-request cut with the work still in progress.
+     The analogue here: `reports/*` record `duration_s` but not a separate per-request timeout, so a
+     slow-but-correct R step would read the same as a wrong one. Recorded for the next report-schema
+     change; no metric altered this pass.
+- Network: direct pypi 200 / 10.0s (at the timeout line), proxy 7897 -> github 403 (anonymous rate
+  limit; connectivity fine) / 0.69s. Process set alive (`clash-verge`, `verge-mihomo`,
+  `clash-core-service`, `clash-verge-service`); no proxy configuration touched. No real model call
+  from this repository.

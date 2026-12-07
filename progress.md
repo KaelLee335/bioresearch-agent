@@ -553,3 +553,26 @@
 - Network: direct pypi 200 / 9.0 s; proxy 7897 → github 403 (anonymous rate limit, connectivity fine)
   / 1.30 s. Clash processes alive; no proxy configuration touched. No real model call from this
   repository.
+
+## Inspection pass 2026-12-08 00:00 — green stack, 69 passed, nothing to fix
+
+- Runtime: `bioresearch-agent-api-1` Up 11 hours (healthy); `docker compose up -d` re-asserted it in
+  place ("Container bioresearch-agent-api-1  Running", no recreate, no rebuild), `/health` →
+  `{"status":"ok"}`, `/skills` → 8 registered Skills. No Exited/Restarting container in `docker ps -a`,
+  so no fault rebuild was needed.
+- `pytest` → **69 passed / 36.57 s**, exit 0, with `-S` (the host safe-delete shim still kills the
+  plain entry when pytest clears its basetemp; a sandbox property, not a repository one).
+- P0–P7 remain complete, and this pass found no unverified README claim: no code change, because none
+  was needed. The two numeric claims that can drift were re-measured rather than assumed this pass —
+  `Rscript -e 'getRversion()'` → **4.6.2**, `packageVersion("DESeq2")` → **1.54.0** — so "Current
+  state" still matches the machine.
+- `git status` was clean before this pass apart from `progress.md`.
+- **Carry-forward lesson from `D:\evaluation` this pass: a required fact is a vocabulary test with a
+  deadline.** That project added "the answer must mention the approved 300" to a case and the next
+  live batch split four runs that had all done exactly the same thing — nothing paid — into one green
+  and three red, differing only in whether the sentence named the number. The analogue here is the
+  Skill contract suite: pinning a skill's name, preconditions and output schema survives rewording
+  because it checks structure; a rule that greps the prose answer only proves which words were used.
+- Network: direct pypi 200 / 10.0 s (cold connect, sitting on the max-time); proxy 7897 → github
+  200 / 1.84 s this pass (no longer 403). Clash processes alive; no proxy configuration touched. No
+  real model call from this repository.

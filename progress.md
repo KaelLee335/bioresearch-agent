@@ -405,3 +405,34 @@
 - Network: direct pypi 200 / 7.94 s; proxy 7897 → github 403 (anonymous rate limit; connectivity fine)
   / 0.94 s. Four processes alive (`clash-verge`, `verge-mihomo`, `clash-core-service`,
   `clash-verge-service`); no proxy configuration touched. No real model call from this repository.
+
+## Inspection pass 2026-12-07 18:00 — healthy stack, 69 passed, and two README numbers that had already drifted
+
+- Runtime: `bioresearch-agent-api-1` Up 5 hours (healthy), `/health` → `{"status":"ok"}`, `/skills`
+  → **8** registered Skills; no Exited/Restarting container this pass, so nothing was rebuilt.
+- `.venv/Scripts/python.exe -m pytest -q` → **69 passed / 31.76s**, exit 0 (the eleven
+  Skill-contract tests from the 17:10 pass included).
+- **The only substantive change was in `README.md`, and it was a stale-claim fix, not a feature.**
+  Two live sentences still said the suite was 58 tests: the inline comment on the `uv run pytest -q`
+  line in Quick start, and "Current state on the host (2026-12-04): **58 pytest tests pass**". Both
+  now say 69, the date moved to 2026-12-07, and the state sentence says where the eleven extra tests
+  came from (the eight default Skill contracts) so the jump is attributable rather than a mystery
+  diff. This is the same class of defect corrected in `D:\project_2` last pass: **a count in prose is
+  a cached fact**; the only version that is true is the one checked against a run.
+- Deliberately left alone: `task_plan.md`'s 58-test lines and `progress.md`'s historical 58-test
+  entries. Those are dated snapshots of what was true then; rewriting them would destroy the record
+  that this pass is correcting. README is the only place where an old number is a wrong answer to a
+  current question.
+- No application code change and none needed: P0–P7 remain complete, `R.version` / DESeq2 claims were
+  re-checked last pass (host R 4.6.2, DESeq2 1.54.0), and this pass did not touch the R path.
+- Cross-project note from `D:\evaluation` this pass: **a schema change can rewrite recorded history
+  without touching a single data file.** That project added one optional field to its case contract;
+  because dataset fingerprints hash the serialized model, the untouched v11 file's fingerprint moved
+  from `4a6695ae8652…` to `84c454d54b85…`, and every stored report would have been anchored to a hash
+  its file no longer produces. It was caught by a test that pins the recorded hashes, and fixed by
+  keeping unset fields out of the serialization. The analogue here: `docs/evaluation/README.md` and
+  the evaluation report schema are inputs to comparisons; adding an optional field to a stored report
+  changes what a previous report can be compared with, even when no report file is edited.
+- Network: direct pypi 200 / 4.97 s (the first probe hit the 10 s cap — cold connect); proxy 7897 →
+  github 403 (anonymous rate limit; connectivity fine) / 0.36 s. Four processes alive; no proxy
+  configuration touched. No real model call from this repository.

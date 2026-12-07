@@ -51,7 +51,7 @@ Each run writes a new directory under `data/results/` containing the DE table, t
 ### Tests
 
 ```bash
-uv run pytest -q                 # 58 tests: unit, API, live DESeq2, rate limiting, recovery
+uv run pytest -q                 # 69 tests: unit, API, live DESeq2, rate limiting, recovery, Skill contracts
 uv run python scripts/evaluate_agent.py --with-deseq2
 ```
 
@@ -118,7 +118,7 @@ The DESeq2 benchmark runs synthetic negative-binomial counts with a known differ
 
 The **shipped image runs a different R** — Debian's R 4.2.2 with DESeq2 1.38.3, not the host's 4.6.2/1.54.0 — so the numbers above were host-only until 2026-12-04, when the same airway example was run inside `bioresearch-agent-api-1` (`r_scripts/deseq2_analysis.R`) and compared with a host run: **byte-identical log2 fold changes (max |Δ| 0.0000 over 33,469 genes) and the same 4,028 genes at padj < 0.05**. Two Bioconductor majors apart, same answer on this dataset. Provenance of that container run is in `data/results/_container_r_check/r_runtime.json`; the image does not ship `scripts/`, so the known-truth benchmark itself still has to be run on a host.
 
-Current state on the host (2026-12-04): **58 pytest tests pass**, the Compose stack is healthy on `127.0.0.1:8001`, and all eight Skills are registered.
+Current state on the host (2026-12-07): **69 pytest tests pass**, the Compose stack is healthy on `127.0.0.1:8001`, and all eight Skills are registered. (58 of those were the suite as of 2026-12-04; the eleven added on 2026-12-07 pin the eight default Skill contracts — preconditions, execution steps, error handling, validation rules and human-review requirements — so a silently degraded description fails the suite instead of the user.)
 
 ## Scientific scope
 

@@ -272,3 +272,27 @@
   pass (no evidence of a mismatch).
 - Network: direct pypi 200 / 6.59s, proxy 7897 -> github 200 / 0.83s; no proxy configuration touched.
   No real model call from this repository.
+
+## Inspection pass (2026-12-07 13:00) — stack was down again, restarted; tests green
+
+- `bioresearch-agent-api-1` was `Exited (255)` from about two hours earlier, again with no restart
+  policy: `docker logs` holds only the previous session's `GET /health 200` lines, no traceback, no
+  OOM kill. Same signature as 2026-12-06 21:00 — a host/Docker restart, not an application crash.
+  This is now the second occurrence and should be treated as the normal state of the stack rather
+  than an incident: if `/health` on 8001 is unreachable, run `docker compose up -d` before looking
+  for a regression. A restart policy remains a deliberate non-change (it would mask an OOM loop).
+- After `docker compose up -d` (1 s): `127.0.0.1:8001/health` -> 200 `{"status":"ok"}`,
+  `/skills` -> 8 registered Skills.
+- `.venv\Scripts\python.exe -m pytest -q` -> **58 passed / 43.07s**, exit 0.
+- No application code change and none needed: `task_plan.md` P0-P7 remain complete, no README claim
+  is outstanding, and the R environment (R 4.6.2, lib 4.6 with DESeq2/ggplot2/pheatmap) is unchanged
+  so the known-truth DESeq2 benchmark was not re-run.
+- Cross-project note from `D:\evaluation` this pass: the evaluation fixture used to *create* any
+  resource a model named, so an invented account could make a transfer look successful. It now
+  refuses unknown ids and counts the refusal. The readable lesson here is about `/skills` inputs:
+  a Skill that silently accepts an unknown gene id or contrast string and returns an empty result
+  has the same failure mode — the caller cannot tell "no such gene" from "no signal". No Skill was
+  changed (none of the eight takes an unvalidated free-form identifier today); recorded for the next
+  schema change.
+- Network: direct pypi 200 / 5.39s, proxy 7897 -> github 200 / 0.63s; no proxy configuration touched.
+  No real model call from this repository.

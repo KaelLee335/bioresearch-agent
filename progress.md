@@ -296,3 +296,26 @@
   schema change.
 - Network: direct pypi 200 / 5.39s, proxy 7897 -> github 200 / 0.63s; no proxy configuration touched.
   No real model call from this repository.
+
+## Inspection pass 2026-12-07 14:12
+- Verified against the running stack, not the docs: `docker compose up -d` was a no-op (container
+  already `Up About an hour (healthy)`), `/health` -> `ok`, `/skills` -> 200 with the eight
+  registered Skills, `/docs` and `/workbench` 200 on 8001; `pytest -q` **58 passed / 27.81s**
+  (real exit code 0; the `SystemExit: 1` that follows in the log is the host safe-delete guard on
+  pytest's temp-dir cleanup, not a test failure).
+- `README.md` has not changed since the public snapshot commit `1aaa35a`, so there is no new
+  unverified claim to check this pass. The two numbers that could drift silently were re-measured
+  anyway: `R.version` is **4.6.2** and `packageVersion("DESeq2")` is **1.54.0**, both matching the
+  README's "measured on the host (R 4.6.2, DESeq2 1.54.0)". The known-truth DESeq2 benchmark was
+  not re-run: the R environment and library are unchanged.
+- No application code change and none needed: `task_plan.md` P0-P7 remain complete and the eight
+  Skills are unchanged.
+- Cross-project note from `D:\evaluation` this pass: the evaluation fixture now declares, for one
+  payment case, both the resource-keyed value *and* a tool-level total, because an expectation made
+  only of zeros is satisfied by an agent that does nothing. The analogous lesson here is about
+  evaluation of this repository's Skills: a report that only says "0 genes rejected / 0 errors"
+  cannot distinguish a clean matrix from a check that never ran. No Skill or metric was changed
+  (none of the eight reports a pure-zero quality summary as its verdict); recorded for the next
+  report-schema change.
+- Network: direct pypi 200 / 7.25s, proxy 7897 -> github 403 (anonymous rate limit; connectivity
+  fine) / 1.44s. No proxy configuration touched. No real model call from this repository.

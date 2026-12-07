@@ -504,3 +504,5 @@
 - Network: foreign routes down (direct pypi 200 / 10.0 s on the first probe, then 000 / 5 s), proxy 7897
   → github `000` / 5 s; domestic SiliconFlow reachable. No proxy configuration touched, no real model
   call from this repository.
+
+- 21:25 补记：代理线路瞬时恢复（7897 对 github 403/0.44s），本轮提交已 **push 成功**，三仓库 local=remote；上一轮那笔也一并推上去了。

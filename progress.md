@@ -480,3 +480,27 @@
 - Network: direct pypi 200 / 5.03 s; proxy 7897 → github 403 (anonymous rate limit; connectivity fine)
   / 0.55 s. Four processes alive; no proxy configuration touched. No real model call from this
   repository.
+
+## Inspection pass 2026-12-07 21:00 — green stack, 69 passed, nothing to fix; push still blocked
+
+- Runtime: `bioresearch-agent-api-1` Up 8 hours (healthy), `/health` → `{"status":"ok"}`, `/skills`
+  → 8 registered Skills. No Exited/Restarting container, so nothing was rebuilt. `docker compose up -d`
+  was not needed; the stack has been up since the previous pass.
+- `pytest` → **69 passed / 28.57s**, exit 0, with `-S` (the host safe-delete shim still kills the plain
+  entry when pytest clears its basetemp; recorded here as a sandbox property, not in README).
+- P0–P7 remain complete and this pass found no unverified README claim: no code change, and the two
+  numeric claims that could drift (`R.version` 4.6.2, `packageVersion("DESeq2")` 1.54.0) were not
+  touched. `git status` was clean before this commit apart from `progress.md` itself.
+- **The previous pass's commit `7072e60` could not be pushed in this pass either.** Direct
+  `api.github.com` resolves to a Clash fake-IP (`198.18.0.192`) and the TLS handshake dies (curl exit
+  35 / 5 s); proxy 7897 fails the same way (though it answers baidu in 0.03 s); `git push` reports
+  `schannel: failed to receive handshake`. Four Clash processes alive, **no proxy configuration
+  touched**. This is an upstream-network fault, not a repository one.
+- Cross-project note from `D:\evaluation` this pass: **a range is the honest form of a rate.** That
+  project took one case from a six-run reading of 0.5 to a ten-run reading of 0.7 — the second batch of
+  four was all red, and alone it would have been quoted as "a stable violation". The analogue here: the
+  P7 benchmark's "repeat-run numeric results identical" is a two-point observation about a pipeline, not
+  a variance estimate about the agent; it stays stated as two runs, not as a property.
+- Network: foreign routes down (direct pypi 200 / 10.0 s on the first probe, then 000 / 5 s), proxy 7897
+  → github `000` / 5 s; domestic SiliconFlow reachable. No proxy configuration touched, no real model
+  call from this repository.

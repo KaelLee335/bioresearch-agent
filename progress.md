@@ -370,3 +370,38 @@
   limit; connectivity fine) / 0.69s. Process set alive (`clash-verge`, `verge-mihomo`,
   `clash-core-service`, `clash-verge-service`); no proxy configuration touched. No real model call
   from this repository.
+## 2026-12-07 17:10 — Inspection pass: the Skill contract invariant became a test (69 passed)
+
+- Runtime: `docker compose up -d` → `bioresearch-agent-api-1 Running` (Up 4 h, healthy); `/health` →
+  `{"status":"ok"}`; `/skills` → **8** (`data_quality_check`, `differential_expression`,
+  `evidence_validation`, `gene_enrichment`, `literature_search`, `research_planning`,
+  `research_report`, `scientific_visualization`). No restart, no rebuild: nothing was failing.
+- Re-measured the two numbers that drift silently, on the host: `R version 4.6.2 (2026-10-29 ucrt)`,
+  `DESeq2 1.54.0` — both still match the README's "measured on the host" line. `README.md` itself has
+  not changed since `1aaa35a` (later commits are `progress.md` only), so there is no new unverified
+  claim to check.
+- **The one change this pass**: the previous entry's cross-project note ended with "worth an audit of
+  the eight descriptions at the next Skill change, not a rushed edit now". The audit was run instead
+  of deferred, and it came back **clean**: all eight default Skills already publish `preconditions`,
+  `execution_steps`, `error_handling`, `validation_rules` and `human_review_requirements`
+  (`app/bioresearch_agent/skills/default_registry.py`), e.g. `differential_expression` states
+  "Input QC passes" and "Rscript and DESeq2 are available".
+  A hand audit does not survive the next edit, so the finding became
+  `tests/test_default_skill_contracts.py` (11 tests): the registry keeps returning exactly those eight
+  Skills, each publishes all six contract fields plus a non-empty precondition, the descriptions stay
+  distinct, and `differential_expression` must keep naming both QC and DESeq2 in its preconditions.
+  Suite **58 → 69 passed / 32.06s**. No application code changed — the registry already satisfied the
+  invariant; the test only stops it from silently regressing.
+- No other code change and none needed: `task_plan.md` P0–P7 remain complete, the working tree was
+  clean before this file was added.
+- Cross-project note from `D:\evaluation` this pass: a tool description is not documentation, it is
+  **input**. That project found a `cancel_subscription` description never stating the confirmation
+  rule while every payment tool did, aligned it in a new dataset file — and a same-model control run
+  showed the model then cancelled an explicitly-unconfirmed plan and said so. The analogue here: the
+  `preconditions` field is what a planner and a caller actually read before a Skill runs. It is worth
+  keeping complete for the same reason a benchmark is worth stating its rules: "the rule existed in
+  the handler" and "the rule was published" are different facts, and only the second one is testable
+  from outside.
+- Network: direct pypi 200 / 7.94 s; proxy 7897 → github 403 (anonymous rate limit; connectivity fine)
+  / 0.94 s. Four processes alive (`clash-verge`, `verge-mihomo`, `clash-core-service`,
+  `clash-verge-service`); no proxy configuration touched. No real model call from this repository.

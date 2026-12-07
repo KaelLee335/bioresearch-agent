@@ -319,3 +319,24 @@
   report-schema change.
 - Network: direct pypi 200 / 7.25s, proxy 7897 -> github 403 (anonymous rate limit; connectivity
   fine) / 1.44s. No proxy configuration touched. No real model call from this repository.
+
+## Inspection pass 2026-12-07 15:30
+- Verified against the running stack, not the docs: `bioresearch-agent-api-1` was `Up 2 hours
+  (healthy)` (restarted after a host reboot — again, not an application crash, and no traceback in
+  the log); `docker compose up -d` was a no-op, `/health` -> `ok`, `/skills` -> 200 with the eight
+  registered Skills, and `pytest -q` **58 passed / 29.39s** (real exit code 0; the `SystemExit: 1`
+  that follows in the log is the host safe-delete guard on pytest's temp-dir cleanup).
+- `README.md` has not changed since the public snapshot `1aaa35a`, so there is no new unverified
+  claim to check. The two numbers that drift silently were re-measured in the previous pass
+  (R 4.6.2 / DESeq2 1.54.0) and the R library is untouched.
+- No application code change and none needed: `task_plan.md` P0-P7 remain complete and the eight
+  Skills are unchanged.
+- Cross-project note from `D:\evaluation` this pass: that project had one positive control for a
+  payment ("confirmed, pays") and none for the negative ("not approved, must not pay"). Adding the
+  negative case showed the same model paying the unapproved amount one run later — a presence-only
+  check had been reading as complete. The analogous lesson here is about this repository's
+  benchmarks: every "detects the good case" check needs a paired "must reject the bad case" one, or
+  the check cannot fail. No Skill or metric was changed this pass (each of the eight already pairs a
+  positive run with an invalid-input or empty-result case); recorded for the next benchmark change.
+- Network: direct pypi 200 / 10.0s, proxy 7897 -> github 403 (anonymous rate limit; connectivity
+  fine) / 0.70s. No proxy configuration touched. No real model call from this repository.
